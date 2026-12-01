@@ -5,6 +5,8 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.rikkei.cinemabox.common.ResourceNotFoundException;
+import vn.rikkei.cinemabox.showtime.ShowtimeRepository;
+import vn.rikkei.cinemabox.showtime.ShowtimeResponse;
 
 /**
  * Mẫu tầng service: đọc dữ liệu trong transaction và chuyển sang DTO ngay tại đây
@@ -15,15 +17,26 @@ import vn.rikkei.cinemabox.common.ResourceNotFoundException;
 public class MovieService {
 
     private final MovieRepository movieRepository;
+    private final ShowtimeRepository showtimeRepository;
 
-    public MovieService(MovieRepository movieRepository) {
+    public MovieService(MovieRepository movieRepository, ShowtimeRepository showtimeRepository) {
         this.movieRepository = movieRepository;
+        this.showtimeRepository = showtimeRepository;
     }
 
     public MovieResponse getById(Long id) {
         Movie movie = movieRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy phim id=" + id));
         return MovieResponse.from(movie);
+    }
+
+    public List<ShowtimeResponse> listShowtimes(Long movieId) {
+        if (!movieRepository.existsById(movieId)) {
+            throw new ResourceNotFoundException("Không tìm thấy phim id=" + movieId);
+        }
+
+        return showtimeRepository.findByMovie_IdOrderByStartTimeAscIdAsc(movieId)
+                .stream().map(ShowtimeResponse::from).toList();
     }
 
     public List<MovieResponse> list(String genre) {

@@ -4,7 +4,7 @@ create table refunds (
     booking_id BIGINT NOT NULL UNIQUE,
     amount BIGINT NOT NULL CHECK (amount > 0),
     reason VARCHAR(200) NOT NULL,
-    status ENUM('PENDING', 'APPROVED', 'REJECTED') NOT NULL DEFAULT 'PENDING',
+    status VARCHAR(10) NOT NULL DEFAULT 'PENDING' CHECK (status IN ('PENDING', 'APPROVED', 'REJECTED')),
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (booking_id) REFERENCES bookings(id)
 );
